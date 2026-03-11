@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reading Tool - Article Analysis</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .input-section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .input-group input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #c62828;
+        }
+
+        .article-section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .article-content {
+            font-size: 18px;
+            line-height: 1.8;
+            text-align: justify;
+        }
+        
+        .article-content h1,
+        .article-content h2,
+        .article-content h3,
+        .article-content h4,
+        .article-content h5,
+        .article-content h6 {
+            margin: 20px 0 10px 0;
+            color: #333;
+            font-weight: bold;
+        }
+        
+        .article-content h1 {
+            font-size: 2.2em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .article-content h2 {
+            font-size: 1.8em;
+            color: #667eea;
+        }
+        
+        .article-content h3 {
+            font-size: 1.5em;
+        }
+        
+        .article-content p {
+            margin: 15px 0;
+            text-indent: 0;
+        }
+        
+        .article-content ul,
+        .article-content ol {
+            margin: 15px 0;
+            padding-left: 30px;
+        }
+        
+        .article-content li {
+            margin: 8px 0;
+        }
+        
+        .article-content blockquote {
+            margin: 20px 0;
+            padding: 15px 20px;
+            border-left: 4px solid #667eea;
+            background: #f8f9ff;
+            font-style: italic;
+        }
+        
+        .article-content img {
+            max-width: 100%;
+            height: auto;
+            margin: 15px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .article-content a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        .article-content a:hover {
+            text-decoration: underline;
+        }
+        
+        .article-content strong,
+        .article-content b {
+            font-weight: bold;
+        }
+        
+        .article-content em,
+        .article-content i {
+            font-style: italic;
+        }
+
+        /* PDF Content Styling */
+        .pdf-content {
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .pdf-content p {
+            margin: 15px 0;
+            line-height: 1.6;
+            text-align: justify;
+        }
+
+        .pdf-content::before {
+            content: "📄 PDF Document";
+            display: block;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .challenging-word {
+            background: linear-gradient(120deg, #a8edea 0%, #fed6e3 100%);
+            padding: 2px 4px;
+            border-radius: 4px;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s;
+            border-bottom: 2px dotted #667eea;
+        }
+
+        .challenging-word:hover {
+            background: linear-gradient(120deg, #ffecd2 0%, #fcb69f 100%);
+            transform: scale(1.05);
+        }
+
+        .tooltip {
+            position: absolute;
+            background: #333;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            max-width: 300px;
+            z-index: 1000;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .tooltip.show {
+            opacity: 1;
+        }
+
+        .tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: #333 transparent transparent transparent;
+        }
+
+        .quiz-section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .quiz-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .question {
+            margin-bottom: 25px;
+            padding: 20px;
+            border: 2px solid #f0f0f0;
+            border-radius: 8px;
+            transition: border-color 0.3s;
+        }
+
+        .question:hover {
+            border-color: #667eea;
+        }
+
+        .question h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .options {
+            display: grid;
+            gap: 10px;
+        }
+
+        .option {
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: #e3f2fd;
+        }
+
+        .option.correct {
+            border-color: #4caf50;
+            background: #e8f5e8;
+            color: #2e7d32;
+        }
+
+        .option.incorrect {
+            border-color: #f44336;
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .explanation {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 6px;
+            font-style: italic;
+            color: #666;
+        }
+
+        .score {
+            text-align: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .score.good {
+            background: #e8f5e8;
+            color: #2e7d32;
+        }
+
+        .score.average {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .score.poor {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .input-group {
+                flex-direction: column;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .article-content {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Reading Tool</h1>
+            <p>Analyze news articles, learn challenging words, and test your comprehension</p>
+        </div>
+
+        <div class="input-section">
+            <div class="input-group">
+                <input type="url" id="articleUrl" placeholder="Enter a news article URL..." />
+                <button class="btn" onclick="analyzeArticle()">Analyze Article</button>
+            </div>
+        </div>
+
+        <div id="loading" class="loading" style="display: none;">
+            <p>🔄 Analyzing article and extracting challenging words...</p>
+        </div>
+
+        <div id="error" class="error" style="display: none;"></div>
+
+        <div id="articleSection" class="article-section" style="display: none;">
+            <h2>📄 Article Content</h2>
+            <div id="articleContent" class="article-content"></div>
+        </div>
+
+        <div id="quizSection" class="quiz-section" style="display: none;">
+            <h2>🧠 Reading Comprehension Quiz</h2>
+            <div id="quizContainer"></div>
+            <div id="scoreContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentQuestions = [];
+        let userAnswers = [];
+
+        async function analyzeArticle() {
+            const url = document.getElementById('articleUrl').value.trim();
+            
+            if (!url) {
+                showError('Please enter a valid URL');
+                return;
+            }
+
+            // Show loading state
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('error').style.display = 'none';
+            document.getElementById('articleSection').style.display = 'none';
+            document.getElementById('quizSection').style.display = 'none';
+
+            try {
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ url: url })
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    showError(data.error);
+                    return;
+                }
+
+                displayArticle(data);
+                displayQuiz(data.questions);
+                currentQuestions = data.questions;
+
+            } catch (error) {
+                console.error('Error in analyzeArticle:', error);
+                showError('An error occurred while analyzing the article: ' + error.message);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        function displayArticle(data) {
+            try {
+                const articleContent = document.getElementById('articleContent');
+                
+                console.log('Displaying article data:', data); // Debug log
+                
+                // Check if data exists
+                if (!data) {
+                    console.error('No data received');
+                    articleContent.innerHTML = '<p style="color: red;">No data received from server.</p>';
+                    document.getElementById('articleSection').style.display = 'block';
+                    return;
+                }
+                
+                // Check if content exists
+                if (!data.content || data.content.trim().length === 0) {
+                    console.error('No content in data:', data);
+                    articleContent.innerHTML = '<p style="color: red;">No content was extracted from the article. Please try a different URL.</p>';
+                    document.getElementById('articleSection').style.display = 'block';
+                    return;
+                }
+                
+                // The content is already HTML with highlighted words from the backend
+                let content = data.content;
+                
+                console.log(`Original content length: ${content.length}`); // Debug log
+                console.log(`Challenging words found: ${data.challenging_words ? data.challenging_words.length : 0}`); // Debug log
+                console.log(`Challenging phrases found: ${data.challenging_phrases ? data.challenging_phrases.length : 0}`); // Debug log
+                
+                // Display the HTML content directly (highlighting is already done on backend)
+                articleContent.innerHTML = content;
+
+                // Add tooltip functionality
+                addTooltipListeners();
+
+                document.getElementById('articleSection').style.display = 'block';
+            
+            } catch (error) {
+                console.error('Error in displayArticle:', error);
+                const articleContent = document.getElementById('articleContent');
+                articleContent.innerHTML = '<p style="color: red;">Error displaying article content: ' + error.message + '</p>';
+                document.getElementById('articleSection').style.display = 'block';
+            }
+        }
+
+        function addTooltipListeners() {
+            const challengingWords = document.querySelectorAll('.challenging-word');
+            
+            challengingWords.forEach(word => {
+                word.addEventListener('mouseenter', async (e) => {
+                    const wordText = e.target.getAttribute('data-word');
+                    const definition = await getDefinition(wordText);
+                    showTooltip(e.target, definition);
+                });
+
+                word.addEventListener('mouseleave', () => {
+                    hideTooltip();
+                });
+            });
+        }
+
+        async function getDefinition(word) {
+            try {
+                const response = await fetch(`/definition/${encodeURIComponent(word)}`);
+                return await response.json();
+            } catch (error) {
+                return {
+                    definition: 'Definition not available',
+                    example: 'Example not available'
+                };
+            }
+        }
+
+        function showTooltip(element, definition) {
+            hideTooltip(); // Remove any existing tooltip
+
+            const tooltip = document.createElement('div');
+            tooltip.className = 'tooltip show';
+            tooltip.innerHTML = `
+                <strong>${definition.definition}</strong><br>
+                <em>Example: ${definition.example}</em>
+            `;
+
+            document.body.appendChild(tooltip);
+
+            const rect = element.getBoundingClientRect();
+            tooltip.style.left = rect.left + 'px';
+            tooltip.style.top = (rect.bottom + 5) + 'px';
+        }
+
+        function hideTooltip() {
+            const existingTooltip = document.querySelector('.tooltip');
+            if (existingTooltip) {
+                existingTooltip.remove();
+            }
+        }
+
+        function displayQuiz(questions) {
+            const quizContainer = document.getElementById('quizContainer');
+            userAnswers = new Array(questions.length).fill(null);
+
+            quizContainer.innerHTML = questions.map((question, index) => `
+                <div class="question">
+                    <h3>Question ${index + 1}: ${question.question}</h3>
+                    <div class="options">
+                        ${question.options.map((option, optionIndex) => `
+                            <div class="option" onclick="selectAnswer(${index}, ${optionIndex})">
+                                ${option}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+
+            // Add submit button
+            quizContainer.innerHTML += `
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="btn" onclick="submitQuiz()">Submit Answers</button>
+                </div>
+            `;
+
+            document.getElementById('quizSection').style.display = 'block';
+        }
+
+        function selectAnswer(questionIndex, optionIndex) {
+            userAnswers[questionIndex] = optionIndex;
+
+            // Update visual state
+            const question = document.querySelectorAll('.question')[questionIndex];
+            const options = question.querySelectorAll('.option');
+            
+            options.forEach((option, index) => {
+                option.classList.remove('selected');
+                if (index === optionIndex) {
+                    option.classList.add('selected');
+                }
+            });
+        }
+
+        async function submitQuiz() {
+            // Check if all questions are answered
+            if (userAnswers.some(answer => answer === null)) {
+                alert('Please answer all questions before submitting.');
+                return;
+            }
+
+            try {
+                const response = await fetch('/submit_quiz', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        answers: userAnswers,
+                        questions: currentQuestions
+                    })
+                });
+
+                const results = await response.json();
+                displayQuizResults(results);
+
+            } catch (error) {
+                showError('An error occurred while submitting the quiz: ' + error.message);
+            }
+        }
+
+        function displayQuizResults(results) {
+            const quizContainer = document.getElementById('quizContainer');
+            const questions = document.querySelectorAll('.question');
+
+            questions.forEach((question, index) => {
+                const result = results.results[index];
+                const options = question.querySelectorAll('.option');
+
+                options.forEach((option, optionIndex) => {
+                    option.classList.remove('selected');
+                    
+                    if (optionIndex === result.user_answer) {
+                        option.classList.add(result.is_correct ? 'correct' : 'incorrect');
+                    }
+                    
+                    if (optionIndex === result.correct_answer && !result.is_correct) {
+                        option.classList.add('correct');
+                    }
+                });
+
+                // Add explanation
+                const explanation = document.createElement('div');
+                explanation.className = 'explanation';
+                explanation.innerHTML = `<strong>Explanation:</strong> ${result.explanation}`;
+                question.appendChild(explanation);
+            });
+
+            // Display score
+            const scoreContainer = document.getElementById('scoreContainer');
+            const score = results.score.split('/');
+            const percentage = (parseInt(score[0]) / parseInt(score[1])) * 100;
+            
+            let scoreClass = 'poor';
+            if (percentage >= 80) scoreClass = 'good';
+            else if (percentage >= 60) scoreClass = 'average';
+
+            scoreContainer.innerHTML = `
+                <div class="score ${scoreClass}">
+                    <h3>Quiz Results</h3>
+                    <p>You scored ${results.score} (${percentage.toFixed(0)}%)</p>
+                    <p>${percentage >= 80 ? '🎉 Excellent!' : percentage >= 60 ? '👍 Good job!' : '📚 Keep practicing!'}</p>
+                </div>
+            `;
+
+            scoreContainer.style.display = 'block';
+        }
+
+        // Allow Enter key to submit URL
+        document.getElementById('articleUrl').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                analyzeArticle();
+            }
+        });
+    </script>
+</body>
+</html>
